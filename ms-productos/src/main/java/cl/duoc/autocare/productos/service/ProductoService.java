@@ -39,12 +39,14 @@ public class ProductoService {
     }
 
     public Producto crear(ProductoRequest req) {
+        validarOferta(req);
         Producto producto = new Producto();
         copiarDatos(req, producto);
         return repositorio.save(producto);
     }
 
     public Producto actualizar(String id, ProductoRequest req) {
+        validarOferta(req);
         Producto producto = obtener(id);   // 404 si no existe
         copiarDatos(req, producto);
         return repositorio.save(producto);
@@ -54,12 +56,35 @@ public class ProductoService {
         repositorio.delete(obtener(id));
     }
 
+    /**
+     * Se llama al confirmar una compra (desde ms-carrito).
+     * Regla: nunca se puede dejar el stock en negativo -> 409 si no alcanza.
+     */
+    public Producto descontarStock(String id, int cantidad) {
+        Producto producto = obtener(id);
+        if (producto.getStock() < cantidad) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Stock insuficiente para \"" + producto.getNombre() + "\". Disponible: " + producto.getStock());
+        }
+        producto.setStock(producto.getStock() - cantidad);
+        return repositorio.save(producto);
+    }
+
+    /** Regla de negocio: una oferta tiene que ser más barata que el precio normal. */
+    private void validarOferta(ProductoRequest req) {
+        if (req.precioOferta() != null && req.precioOferta() >= req.precio()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "El precio de oferta debe ser menor que el precio normal");
+        }
+    }
+
     private void copiarDatos(ProductoRequest req, Producto p) {
         p.setNombre(req.nombre().trim());
         p.setDescripcion(req.descripcion());
         p.setCategoria(req.categoria().trim().toLowerCase());
         p.setMarca(req.marca());
         p.setPrecio(req.precio());
+        p.setPrecioOferta(req.precioOferta());
         p.setStock(req.stock());
         p.setImagen(req.imagen().trim());
     }

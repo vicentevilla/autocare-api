@@ -7,9 +7,10 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
 /**
- * Si la colección "productos" está vacía, carga el catálogo inicial de AutoCare Pro.
- * Las imágenes son URLs (ya no se usa la carpeta de imágenes del frontend).
- * Para cambiar una imagen: edita el campo "imagen" en Compass o con PUT desde el panel admin.
+ * Si la colección "productos" está vacía, carga el catálogo inicial de AutoCare Pro
+ * (los mismos 10 productos que tenía el frontend en semilla.js).
+ * Las imágenes son URLs: el frontend ya no usa la carpeta public/img.
+ * Para cambiar una imagen: panel admin -> Productos -> Editar, o el campo "imagen" en Compass.
  */
 @Component
 public class DataLoader implements CommandLineRunner {
@@ -19,9 +20,9 @@ public class DataLoader implements CommandLineRunner {
         this.repositorio = repositorio;
     }
 
-    /** URL de imagen de relleno. Reemplázala por la foto real del producto. */
+    /** URL de imagen de relleno con el nombre del producto. Reemplázala por la foto real. */
     private static String img(String texto) {
-        return "https://placehold.co/600x400/1e293b/f8fafc?text=" + texto.replace(" ", "+");
+        return "https://placehold.co/600x400/1e293b/f8fafc/png?text=" + texto.replace(" ", "+");
     }
 
     @Override
@@ -30,34 +31,41 @@ public class DataLoader implements CommandLineRunner {
             return;
         }
         List<Producto> catalogo = List.of(
-                // ---- Aceites ----
-                new Producto("Aceite Castrol GTX 20W-50 4L", "Aceite mineral para motores bencineros con alto kilometraje.",
-                        "aceites", "Castrol", 28990, 25, img("Castrol GTX 20W-50")),
-                new Producto("Aceite Mobil Super 2000 10W-40 4L", "Aceite semisintético para uso diario en ciudad y carretera.",
-                        "aceites", "Mobil", 31990, 20, img("Mobil Super 10W-40")),
-                new Producto("Aceite Shell Helix HX8 5W-30 4L", "Aceite 100% sintético para motores modernos.",
-                        "aceites", "Shell", 42990, 15, img("Shell Helix 5W-30")),
-                // ---- Detailing ----
-                new Producto("Shampoo Meguiar's Gold Class 473 ml", "Shampoo con acondicionador que limpia sin quitar la cera.",
-                        "detailing", "Meguiar's", 12990, 30, img("Shampoo Meguiars")),
-                new Producto("Cera Turtle Wax Super Hard Shell", "Cera en pasta de larga duración con alto brillo.",
-                        "detailing", "Turtle Wax", 9990, 18, img("Cera Turtle Wax")),
-                new Producto("Pack 6 paños de microfibra", "Paños de 40x40 cm para secado y pulido sin rayas.",
-                        "detailing", "AutoCare", 7990, 40, img("Microfibras x6")),
-                // ---- Ampolletas ----
-                new Producto("Ampolleta H4 Philips X-tremeVision", "Hasta 130% más de luz para mayor visibilidad nocturna.",
-                        "ampolletas", "Philips", 19990, 22, img("Philips H4")),
-                new Producto("Kit LED H7 6000K", "Par de ampolletas LED de luz blanca y bajo consumo.",
-                        "ampolletas", "Osram", 24990, 12, img("Kit LED H7")),
-                new Producto("Ampolleta T10 LED (par)", "Para luces de posición, patente e interior.",
-                        "ampolletas", "AutoCare", 3990, 50, img("T10 LED")),
+                // ---- Aceites & Filtros ----
+                new Producto("Aceite sintético 5W-30 (4L)",
+                        "Lubricante sintético de alto rendimiento para motores modernos a gasolina. Reduce el desgaste y mantiene el motor limpio.",
+                        "aceites", "AutoCare", 15990, 13990, 25, img("Aceite 5W-30")),
+                new Producto("Filtro de aceite universal",
+                        "Compatible con la mayoría de motores 4 cilindros. Cambiar junto al aceite.",
+                        "aceites", "AutoCare", 6990, null, 40, img("Filtro de aceite")),
+                // ---- Detailing & Limpieza ----
+                new Producto("Shampoo para auto (1L)",
+                        "Fórmula de pH neutro que limpia la pintura sin dañar la cera ni el barniz.",
+                        "detailing", "AutoCare", 24990, 19990, 12, img("Shampoo auto")),
+                new Producto("Cera de protección (250ml)",
+                        "Protege la pintura contra rayones, rayos UV y manchas de agua.",
+                        "detailing", "AutoCare", 19990, null, 4, img("Cera")),
+                new Producto("Agua desmineralizada (1L)",
+                        "Ideal para el último enjuague: seca sin dejar marcas de sarro.",
+                        "detailing", "AutoCare", 8990, null, 30, img("Agua desmineralizada")),
+                new Producto("Kit de detailing completo",
+                        "Shampoo, cera, paños de microfibra y guante de lavado para dejar tu auto como nuevo.",
+                        "detailing", "AutoCare", 39990, 34990, 8, img("Kit detailing")),
+                // ---- Ampolletas & Electricidad ----
+                new Producto("Ampolleta LED H4",
+                        "Iluminación blanca potente y eficiente. Instalación directa sin modificaciones.",
+                        "electricidad", "AutoCare", 12990, 9990, 18, img("Ampolleta LED H4")),
+                new Producto("Fusible estándar (pack 10)",
+                        "Surtido de fusibles de 5 a 30 A para proteger los circuitos de tu auto.",
+                        "electricidad", "AutoCare", 7990, null, 3, img("Fusibles x10")),
                 // ---- Accesorios ----
-                new Producto("Cubre asientos universal (set)", "Set delantero y trasero de tela respirable.",
-                        "accesorios", "AutoCare", 34990, 10, img("Cubre asientos")),
-                new Producto("Soporte magnético para celular", "Se instala en la rejilla de ventilación.",
-                        "accesorios", "Baseus", 8990, 35, img("Soporte celular")),
-                new Producto("Alfombras de goma universales (4 piezas)", "Recortables, impermeables y fáciles de lavar.",
-                        "accesorios", "AutoCare", 15990, 14, img("Alfombras de goma")));
+                new Producto("Alfombra de goma para auto",
+                        "Set de 4 piezas que protege el interior contra barro, agua y suciedad.",
+                        "accesorios", "AutoCare", 15990, null, 20,
+                        "https://http2.mlstatic.com/D_NQ_NP_728365-MLC77220881339_062024-O.jpg"),
+                new Producto("Porta celular magnético",
+                        "Se fija a la rejilla de ventilación y sostiene el teléfono con imanes.",
+                        "accesorios", "AutoCare", 12990, null, 15, img("Porta celular")));
 
         repositorio.saveAll(catalogo);
         System.out.println(">> Catálogo inicial cargado: " + catalogo.size() + " productos");

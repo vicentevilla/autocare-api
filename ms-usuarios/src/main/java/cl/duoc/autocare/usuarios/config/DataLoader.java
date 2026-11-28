@@ -24,16 +24,17 @@ public class DataLoader implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        crearSiNoExiste("Administrador AutoCare", "admin@autocare.cl", "Admin123!", Rol.ADMIN);
-        crearSiNoExiste("Cliente Demo", "cliente@autocare.cl", "Cliente123!", Rol.CLIENTE);
+        crearSiNoExiste("Admin", "AutoCare", "admin@autocare.cl", "Admin123!", Rol.ADMIN);
+        crearSiNoExiste("Camila", "Rojas", "cliente@autocare.cl", "Cliente123!", Rol.CLIENTE);
     }
 
-    private void crearSiNoExiste(String nombre, String email, String clave, Rol rol) {
+    private void crearSiNoExiste(String nombre, String apellidos, String email, String clave, Rol rol) {
         if (repositorio.existsByEmail(email)) {
             return;
         }
         Usuario u = new Usuario();
         u.setNombre(nombre);
+        u.setApellidos(apellidos);
         u.setEmail(email);
         u.setPassword(passwordEncoder.encode(clave));
         u.setRol(rol);

@@ -1,6 +1,7 @@
 package cl.duoc.autocare.productos.controller;
 
 import cl.duoc.autocare.productos.dto.ProductoRequest;
+import cl.duoc.autocare.productos.dto.StockRequest;
 import cl.duoc.autocare.productos.model.Producto;
 import cl.duoc.autocare.productos.service.ProductoService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -41,7 +42,7 @@ public class ProductoController {
                     array = @ArraySchema(schema = @Schema(implementation = Producto.class))))
     @GetMapping
     public List<Producto> listar(
-            @Parameter(description = "aceites, detailing, ampolletas, accesorios", example = "aceites")
+            @Parameter(description = "aceites, detailing, electricidad, accesorios", example = "aceites")
             @RequestParam(required = false) String categoria) {
         return servicio.listar(categoria);
     }
@@ -77,6 +78,16 @@ public class ProductoController {
     @PutMapping("/{id}")
     public Producto actualizar(@PathVariable String id, @Valid @RequestBody ProductoRequest req) {
         return servicio.actualizar(id, req);
+    }
+
+    @Operation(summary = "Descontar stock (usuario logueado)",
+            description = "Lo usa ms-carrito al confirmar una compra. Responde 409 si no hay stock suficiente.")
+    @SecurityRequirement(name = "bearerAuth")
+    @ApiResponse(responseCode = "200", description = "Stock actualizado")
+    @ApiResponse(responseCode = "409", description = "Stock insuficiente")
+    @PutMapping("/{id}/descontar-stock")
+    public Producto descontarStock(@PathVariable String id, @Valid @RequestBody StockRequest req) {
+        return servicio.descontarStock(id, req.cantidad());
     }
 
     @Operation(summary = "Eliminar producto (ADMIN)")

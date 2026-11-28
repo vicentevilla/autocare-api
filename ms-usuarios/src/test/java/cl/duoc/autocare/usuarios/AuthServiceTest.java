@@ -54,7 +54,7 @@ class AuthServiceTest {
         });
 
         AuthResponse resp = servicio.registrar(
-                new RegistroRequest("Nuevo", "  Nuevo@Correo.CL ", "Clave123", null, null));
+                new RegistroRequest("Nuevo", null, "  Nuevo@Correo.CL ", "Clave123"));
 
         assertNotNull(resp.token());
         assertEquals("nuevo@correo.cl", resp.usuario().email());   // email normalizado
@@ -67,7 +67,7 @@ class AuthServiceTest {
         when(repositorio.existsByEmail("repetido@correo.cl")).thenReturn(true);
 
         ResponseStatusException ex = assertThrows(ResponseStatusException.class, () ->
-                servicio.registrar(new RegistroRequest("X", "repetido@correo.cl", "Clave123", null, null)));
+                servicio.registrar(new RegistroRequest("X", null, "repetido@correo.cl", "Clave123")));
 
         assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
         verify(repositorio, never()).save(any());

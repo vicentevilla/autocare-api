@@ -19,6 +19,7 @@ import org.springframework.web.server.ResponseStatusException;
  *  - Si agregas un producto que ya está, se SUMA la cantidad (no se duplica la línea).
  *  - Nunca puedes tener más unidades que el stock disponible.
  *  - El precio siempre se toma de ms-productos (el frontend no puede inventar precios).
+ *    Si el producto tiene precio de oferta, se cobra ese.
  */
 @Service
 public class CarritoService {
@@ -48,7 +49,7 @@ public class CarritoService {
             actualizarDatos(item, producto);
         } else {
             carrito.getItems().add(new ItemCarrito(producto.id(), producto.nombre(), producto.imagen(),
-                    producto.precio(), nuevaCantidad));
+                    producto.precioFinal(), nuevaCantidad));
         }
         return guardar(carrito);
     }
@@ -76,6 +77,32 @@ public class CarritoService {
 
     public void vaciar(String email) {
         repositorio.deleteByUsuarioEmail(email);
+    }
+
+    /**
+     * Confirma la compra:
+     *  1. Revisa que haya stock de TODO antes de tocar nada (si falta algo, no se descuenta nada).
+     *  2. Descuenta el stock de cada producto en ms-productos.
+     *  3. Vacía el carrito y devuelve el detalle de lo comprado (con precios actualizados).
+     */
+    public CarritoResponse checkout(String email, String authorization) {
+        Carrito carrito = buscarExistente(email);
+        if (carrito.getItems().isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tu carrito está vacío");
+        }
+
+        for (ItemCarrito item : carrito.getItems()) {
+            ProductoDTO producto = productoClient.obtener(item.getProductoId());
+            validarStock(producto, item.getCantidad());
+            actualizarDatos(item, producto);
+        }
+        for (ItemCarrito item : carrito.getItems()) {
+            productoClient.descontarStock(item.getProductoId(), item.getCantidad(), authorization);
+        }
+
+        CarritoResponse comprado = CarritoResponse.desde(carrito);
+        repositorio.deleteByUsuarioEmail(email);
+        return comprado;
     }
 
     // ---------- métodos de apoyo ----------
@@ -107,7 +134,7 @@ public class CarritoService {
     private void actualizarDatos(ItemCarrito item, ProductoDTO producto) {
         item.setNombre(producto.nombre());
         item.setImagen(producto.imagen());
-        item.setPrecioUnitario(producto.precio());
+        item.setPrecioUnitario(producto.precioFinal());
     }
 
     private CarritoResponse guardar(Carrito carrito) {

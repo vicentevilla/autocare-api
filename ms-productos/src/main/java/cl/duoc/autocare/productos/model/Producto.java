@@ -26,7 +26,7 @@ public class Producto {
     @Schema(example = "Aceite mineral para motores bencineros con alto kilometraje.")
     private String descripcion;
 
-    @Schema(description = "aceites, detailing, ampolletas o accesorios", example = "aceites")
+    @Schema(description = "aceites, detailing, electricidad o accesorios", example = "aceites")
     private String categoria;
 
     @Schema(example = "Castrol")
@@ -35,6 +35,9 @@ public class Producto {
     @Schema(description = "Precio en pesos chilenos (CLP)", example = "28990")
     private int precio;
 
+    @Schema(description = "Precio rebajado en CLP. null = sin oferta", example = "13990", nullable = true)
+    private Integer precioOferta;
+
     @Schema(description = "Unidades disponibles", example = "25")
     private int stock;
 
@@ -42,12 +45,13 @@ public class Producto {
     private String imagen;
 
     public Producto(String nombre, String descripcion, String categoria, String marca,
-                    int precio, int stock, String imagen) {
+                    int precio, Integer precioOferta, int stock, String imagen) {
         this.nombre = nombre;
         this.descripcion = descripcion;
         this.categoria = categoria;
         this.marca = marca;
         this.precio = precio;
+        this.precioOferta = precioOferta;
         this.stock = stock;
         this.imagen = imagen;
     }

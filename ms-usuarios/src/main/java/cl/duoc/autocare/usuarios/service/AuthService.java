@@ -36,10 +36,9 @@ public class AuthService {
 
         Usuario usuario = new Usuario();
         usuario.setNombre(req.nombre().trim());
+        usuario.setApellidos(req.apellidos() == null ? "" : req.apellidos().trim());
         usuario.setEmail(email);
         usuario.setPassword(passwordEncoder.encode(req.password()));
-        usuario.setTelefono(req.telefono());
-        usuario.setDireccion(req.direccion());
         usuario.setRol(Rol.CLIENTE);
         usuario.setFechaRegistro(LocalDateTime.now());
 

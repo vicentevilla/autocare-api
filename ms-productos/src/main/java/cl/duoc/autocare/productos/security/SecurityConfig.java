@@ -23,6 +23,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
  * Reglas de acceso del microservicio de productos.
  *
  *  Público     -> GET /api/v1/productos/**  (cualquiera puede ver el catálogo)
+ *  Logueado    -> PUT /api/v1/productos/{id}/descontar-stock  (al confirmar una compra)
  *  Solo ADMIN  -> POST, PUT, DELETE /api/v1/productos/**
  */
 @Configuration
@@ -48,6 +49,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/error").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/productos/**").permitAll()
+                        // Descontar stock al comprar: cualquier usuario logueado (va ANTES de la regla PUT de ADMIN)
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/productos/*/descontar-stock").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/v1/productos/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/v1/productos/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/productos/**").hasRole("ADMIN")

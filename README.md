@@ -40,7 +40,7 @@ Tres microservicios en **Spring Boot 4 + MongoDB**, documentados con **Swagger**
 1. Abre Compass → **New connection** → `mongodb://localhost:27017` → **Connect**.
 2. No necesitas crear nada a mano: al iniciar cada microservicio se crea su base de datos y se cargan datos de prueba:
    - `autocare_usuarios.usuarios` → un ADMIN y un CLIENTE
-   - `autocare_productos.productos` → 12 productos (aceites, detailing, ampolletas, accesorios)
+   - `autocare_productos.productos` → 10 productos (aceites, detailing, electricidad, accesorios)
    - `autocare_carrito.carritos` → aparece cuando alguien agrega algo al carrito
 3. Si quieres recargar el catálogo inicial: borra la colección `productos` en Compass y reinicia `ms-productos`.
 
@@ -104,6 +104,7 @@ Orden recomendado: usuarios → productos → carrito (el carrito necesita a pro
 | POST | `/api/v1/productos` | ADMIN | Crear |
 | PUT | `/api/v1/productos/{id}` | ADMIN | Editar |
 | DELETE | `/api/v1/productos/{id}` | ADMIN | Eliminar |
+| PUT | `/api/v1/productos/{id}/descontar-stock` | Logueado | Descuenta stock (lo llama ms-carrito en el checkout) |
 
 ### ms-carrito (8083) — todas requieren token (CLIENTE o ADMIN)
 | Método | Ruta | Body | Descripción |
@@ -113,6 +114,7 @@ Orden recomendado: usuarios → productos → carrito (el carrito necesita a pro
 | PUT | `/api/v1/carrito/items/{productoId}` | `{ "cantidad": 3 }` | Cambiar cantidad |
 | DELETE | `/api/v1/carrito/items/{productoId}` | — | Quitar un producto |
 | DELETE | `/api/v1/carrito` | — | Vaciar carrito |
+| POST | `/api/v1/carrito/checkout` | — | Confirma la compra: valida stock, lo descuenta en ms-productos y vacía el carrito |
 
 ### Formato de errores (igual en los 3 servicios)
 ```json
@@ -133,10 +135,11 @@ Orden recomendado: usuarios → productos → carrito (el carrito necesita a pro
 
 ## 7. Lógica de negocio destacada
 
-- **Registro:** siempre crea rol CLIENTE; email normalizado (minúsculas, sin espacios) y único.
+- **Registro:** siempre crea rol CLIENTE; email normalizado (minúsculas, sin espacios) y único; contraseña de 8+ caracteres con una mayúscula y un número (misma regla que el frontend).
 - **Admin:** no puede eliminar su propia cuenta.
-- **Productos:** la imagen debe ser una URL `http(s)://` (ya no se usan imágenes locales en el frontend).
-- **Carrito:** un carrito por usuario (sacado del token, no de la URL → nadie ve el carrito de otro); agregar un producto repetido suma cantidades; nunca supera el stock; **el precio lo pone el backend** consultando a `ms-productos` (el cliente no puede manipularlo); los totales se calculan al responder.
+- **Productos:** la imagen debe ser una URL `http(s)://` (ya no se usan imágenes locales en el frontend); el precio de oferta, si existe, debe ser menor que el precio normal; el stock nunca queda negativo (409).
+- **Carrito:** un carrito por usuario (sacado del token, no de la URL → nadie ve el carrito de otro); agregar un producto repetido suma cantidades; nunca supera el stock; **el precio lo pone el backend** consultando a `ms-productos` (el cliente no puede manipularlo; si hay oferta se cobra la oferta); los totales se calculan al responder.
+- **Checkout:** primero revisa el stock de TODOS los productos y recién después descuenta; si a uno le falta stock, no se descuenta nada.
 
 ## 8. Pruebas unitarias
 

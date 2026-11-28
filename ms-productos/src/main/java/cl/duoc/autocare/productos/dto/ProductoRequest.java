@@ -22,6 +22,9 @@ public record ProductoRequest(
         @NotNull(message = "El precio es obligatorio")
         @Min(value = 0, message = "El precio no puede ser negativo") Integer precio,
 
+        @Schema(example = "13990", description = "Opcional. Debe ser menor que el precio normal.")
+        @Min(value = 1, message = "El precio de oferta debe ser mayor a 0") Integer precioOferta,
+
         @Schema(example = "25")
         @NotNull(message = "El stock es obligatorio")
         @Min(value = 0, message = "El stock no puede ser negativo") Integer stock,

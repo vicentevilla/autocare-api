@@ -8,14 +8,17 @@ import java.time.LocalDateTime;
 public record UsuarioResponse(
         String id,
         String nombre,
+        String apellidos,
         String email,
         Rol rol,
-        String telefono,
-        String direccion,
+        String calle,
+        String depto,
+        String region,
+        String comuna,
         LocalDateTime fechaRegistro) {
 
     public static UsuarioResponse desde(Usuario u) {
-        return new UsuarioResponse(u.getId(), u.getNombre(), u.getEmail(), u.getRol(),
-                u.getTelefono(), u.getDireccion(), u.getFechaRegistro());
+        return new UsuarioResponse(u.getId(), u.getNombre(), u.getApellidos(), u.getEmail(), u.getRol(),
+                u.getCalle(), u.getDepto(), u.getRegion(), u.getComuna(), u.getFechaRegistro());
     }
 }

@@ -23,6 +23,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @ExtendWith(MockitoExtension.class)
 class ProductoServiceTest {
+    private static final String IMG = "https://placehold.co/600x400";
 
     @Mock
     private ProductoRepository repositorio;
@@ -40,14 +41,25 @@ class ProductoServiceTest {
     }
 
     @Test
-    void crearNormalizaCategoriaAMinusculas() {
+    void crearNormalizaCategoriaAMinusculasYGuardaOferta() {
         when(repositorio.save(any(Producto.class))).thenAnswer(inv -> inv.getArgument(0));
 
         Producto p = servicio.crear(new ProductoRequest(" Cera ", "desc", "DETAILING", "Marca",
-                9990, 5, "https://placehold.co/600x400"));
+                9990, 7990, 5, IMG));
 
         assertEquals("detailing", p.getCategoria());
         assertEquals("Cera", p.getNombre());
+        assertEquals(7990, p.getPrecioOferta());
+    }
+
+    @Test
+    void ofertaMayorOIgualAlPrecioDevuelve400() {
+        ProductoRequest req = new ProductoRequest("Cera", null, "detailing", null, 9990, 9990, 5, IMG);
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> servicio.crear(req));
+
+        assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+        verify(repositorio, never()).save(any());
     }
 
     @Test
@@ -60,9 +72,30 @@ class ProductoServiceTest {
     @Test
     void actualizarInexistenteNoGuarda() {
         when(repositorio.findById("x")).thenReturn(Optional.empty());
-        ProductoRequest req = new ProductoRequest("A", null, "aceites", null, 1, 1, "https://a.cl/img.png");
+        ProductoRequest req = new ProductoRequest("A", null, "aceites", null, 1000, null, 1, IMG);
 
         assertThrows(ResponseStatusException.class, () -> servicio.actualizar("x", req));
+        verify(repositorio, never()).save(any());
+    }
+
+    @Test
+    void descontarStockRestaUnidades() {
+        Producto p = new Producto("Filtro", null, "aceites", null, 6990, null, 10, IMG);
+        when(repositorio.findById("p1")).thenReturn(Optional.of(p));
+        when(repositorio.save(any(Producto.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        assertEquals(7, servicio.descontarStock("p1", 3).getStock());
+    }
+
+    @Test
+    void descontarMasQueElStockDevuelve409() {
+        Producto p = new Producto("Fusibles", null, "electricidad", null, 7990, null, 3, IMG);
+        when(repositorio.findById("p2")).thenReturn(Optional.of(p));
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> servicio.descontarStock("p2", 4));
+
+        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
         verify(repositorio, never()).save(any());
     }
 }

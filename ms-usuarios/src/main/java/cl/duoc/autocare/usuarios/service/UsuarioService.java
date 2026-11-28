@@ -87,9 +87,12 @@ public class UsuarioService {
 
     private void copiarDatos(UsuarioRequest req, Usuario usuario) {
         usuario.setNombre(req.nombre().trim());
+        usuario.setApellidos(req.apellidos());
         usuario.setEmail(normalizarEmail(req.email()));
-        usuario.setTelefono(req.telefono());
-        usuario.setDireccion(req.direccion());
         usuario.setRol(req.rol());
+        usuario.setCalle(req.calle());
+        usuario.setDepto(req.depto());
+        usuario.setRegion(req.region());
+        usuario.setComuna(req.comuna());
     }
 }

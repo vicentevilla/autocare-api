@@ -20,10 +20,14 @@ public class Usuario {
     @Id
     private String id;          // Mongo genera el ObjectId y lo guarda como texto
     private String nombre;
+    private String apellidos;
     private String email;
     private String password;    // hash BCrypt
     private Rol rol;
-    private String telefono;
-    private String direccion;
+    // Dirección de despacho (la usa el checkout del frontend)
+    private String calle;
+    private String depto;
+    private String region;
+    private String comuna;
     private LocalDateTime fechaRegistro;
 }
